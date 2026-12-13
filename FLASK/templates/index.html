@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestion des Présences RFID - FSSM</title>
+    <meta name="csrf-token" content="{{ session.csrf }}">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>RFID SYSTEM</h2>
+            <p>FSSM - Semlalia</p>
+        </div>
+
+        <nav>
+            <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                Tableau de bord
+            </a>
+
+            <a href="#etudiants" class="nav-link" data-section="etudiants">
+                Étudiants
+            </a>
+
+            <a href="#presences" class="nav-link" data-section="presences">
+                Présences
+            </a>
+
+            <a href="#absences" class="nav-link" data-section="absences">
+                Absences
+            </a>
+
+            <a href="#historique" class="nav-link" data-section="historique">
+                Historique
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <p>Projet IoT RFID</p>
+            <p>2026 - 2027</p>
+        </div>
+
+    </aside>
+
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="main-content">
+
+        <header class="top-header">
+
+            <div>
+                <h1>Gestion des Présences</h1>
+                <p>Système intelligent de contrôle par RFID</p>
+            </div>
+
+            <div class="header-right">
+                <span>Espace Enseignant</span>
+                <a class="logout-button" href="{{ url_for('logout') }}">
+                    Déconnexion
+                </a>
+            </div>
+
+        </header>
+
+
+        <!-- TABLEAU DE BORD -->
+        <section id="dashboard" class="page-section">
+
+            <h2 class="section-title">Tableau de bord</h2>
+            <p id="etat-sync" class="etat-sync" role="status">Connexion à MySQL en cours…</p>
+
+            <!-- IMAGE FSSM -->
+            <div class="campus-banner">
+
+                <img
+                    src="{{ url_for('static', filename='images/fssm-campus.png') }}"
+                    alt="Faculté des Sciences Semlalia"
+                >
+
+                <div class="campus-text">
+                    <h2>Bienvenue à la FSSM</h2>
+                    <p>Faculté des Sciences Semlalia - Marrakech</p>
+                    <p>Université Cadi Ayyad</p>
+                </div>
+
+            </div>
+
+
+            <!-- STATISTIQUES -->
+            <div class="statistics">
+
+                <div class="stat-card">
+                    <span>Total Étudiants</span>
+                    <p id="total-etudiants">0</p>
+                </div>
+
+                <div class="stat-card present">
+                    <span>Présents</span>
+                    <p id="total-presents">0</p>
+                </div>
+
+                <div class="stat-card absent">
+                    <span>Absents</span>
+                    <p id="total-absents">0</p>
+                </div>
+
+                <div class="stat-card taux">
+                    <span>Taux de présence</span>
+                    <p id="taux-presence">0%</p>
+                </div>
+
+            </div>
+
+
+            <!-- RECHERCHE -->
+            <div class="content-card">
+
+                <h2>Recherche d'étudiant</h2>
+
+                <div class="filter-grid">
+
+                    <div>
+                        <label for="recherche-nom">Nom</label>
+                        <input
+                            type="text"
+                            id="recherche-nom"
+                            placeholder="Entrez le nom"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="recherche-prenom">Prénom</label>
+                        <input
+                            type="text"
+                            id="recherche-prenom"
+                            placeholder="Entrez le prénom"
+                        >
+                    </div>
+
+                </div>
+
+                <div class="button-group">
+                    <button id="btn-rechercher" type="button">
+                        Rechercher
+                    </button>
+
+                    <button
+                        id="btn-effacer"
+                        type="button"
+                        class="secondary-button"
+                    >
+                        Effacer
+                    </button>
+                </div>
+
+                <div id="resultat-recherche"></div>
+
+            </div>
+
+
+            <!-- APERCU ETUDIANTS -->
+            <div class="content-card">
+
+                <h2>Aperçu des étudiants</h2>
+
+                <div class="table-container">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>UID RFID</th>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th>Date</th>
+                                <th>Heure</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="table-dashboard"></tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- EXPORT -->
+            <button id="export-excel" type="button">
+                Exporter les présences (CSV)
+            </button>
+
+        </section>
+
+
+        <!-- ETUDIANTS -->
+        <section id="etudiants" class="page-section" hidden>
+
+            <h2 class="section-title">Liste des étudiants</h2>
+
+            <div class="content-card">
+
+                <div class="table-container">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>UID RFID</th>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th>CNE</th>
+                                <th>Classe</th>
+                                <th>Statut du badge</th>
+                                <th>Présence du jour</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="table-etudiants"></tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <dialog id="dialog-profil" class="dialog-profil">
+            <form id="form-profil">
+                <h2>Compléter la fiche étudiant</h2>
+                <p id="nom-profil"></p>
+                <div class="filter-grid">
+                    <div><label for="cne-profil">CNE</label><input id="cne-profil" maxlength="30" placeholder="Non renseigné"></div>
+                    <div><label for="classe-profil">Classe</label><input id="classe-profil" maxlength="80" placeholder="Non renseignée"></div>
+                </div>
+                <p id="message-profil" role="status"></p>
+                <div class="button-group"><button type="submit">Enregistrer</button><button type="button" id="annuler-profil" class="secondary-button">Annuler</button></div>
+            </form>
+        </dialog>
+
+        <!-- PRESENCES -->
+        <section id="presences" class="page-section" hidden>
+
+            <h2 class="section-title">Liste des présences</h2>
+
+            <div class="content-card">
+
+                <div class="table-container">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>UID RFID</th>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th>Date</th>
+                                <th>Heure</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="table-presences"></tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ABSENCES -->
+        <section id="absences" class="page-section" hidden>
+
+            <h2 class="section-title">Liste des absences</h2>
+
+            <div class="content-card">
+
+                <div class="table-container">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>UID RFID</th>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="table-absences"></tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTORIQUE -->
+        <section id="historique" class="page-section" hidden>
+
+            <h2 class="section-title">Historique des présences</h2>
+            <div class="content-card"><div class="filter-grid"><div><label for="date-historique">Filtrer par date</label><input type="date" id="date-historique"></div></div><div class="button-group"><button type="button" id="effacer-date" class="secondary-button">Toutes les dates</button><button type="button" id="export-historique">Exporter l’historique (CSV)</button></div></div>
+
+            <div class="content-card">
+
+                <div class="table-container">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>UID RFID</th>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th>Date</th>
+                                <th>Heure</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="table-historique"></tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PIED DE PAGE -->
+        <footer>
+            Projet IoT - Gestion des Présences RFID
+            <br>
+            Faculté des Sciences Semlalia - Marrakech
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- FICHIERS JAVASCRIPT : GARDER CET ORDRE -->
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

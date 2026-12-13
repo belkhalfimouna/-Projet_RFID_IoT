@@ -1,0 +1,43 @@
+RFID SYSTEM – FSSM | INTERFACE V2 COMPLETE
+=========================================
+
+1. Décompressez ce ZIP dans C:\projet_rfid.
+   Le dossier interface_v2_complete doit contenir app_v2_ir.py, static et templates.
+   Ne supprimez pas votre ancienne interface.
+2. Arrêtez uniquement l'ancienne application Flask (Ctrl+C dans CMD 5).
+3. Dans CMD 5, exécutez :
+   cd /d C:\projet_rfid\interface_v2_complete
+   py app_v2_ir.py
+   Si un module manque : py -m pip install -r requirements.txt
+4. Saisissez le mot de passe MySQL root, puis choisissez le mot de passe enseignant
+   (8 caractères minimum). Le mot de passe enseignant est choisi à chaque démarrage.
+5. Ouvrez http://127.0.0.1:5000
+   E-mail : enseignant@universite.ma
+   Mot de passe : celui choisi à l'étape 4.
+
+BASE EXISTANTE : rfid_complet (personnes, presences).
+Une table supplémentaire profils_etudiants est créée automatiquement au premier
+lancement avec les droits MySQL de root. Elle contient uniquement UID, CNE et classe.
+Aucune suppression ni modification des tables existantes. Les CNE et classes réels
+sont à renseigner dans Étudiants > Modifier. Aucun étudiant fictif ajouté.
+
+LOGIQUE : l'application consulte les présences de la journée MySQL (CURDATE()).
+Sans pointage ce jour, statut Absent. Dès que rfid_v2_ir.py enregistre un pointage
+valide, statut Présent au prochain rafraîchissement (3 secondes environ).
+L'historique des présences validées reste intact. Le redémarrage de Flask ne remet
+pas les présences à zéro. Le lendemain, sans pointage, les étudiants sont absents.
+
+Pour consulter l'interface seule, MySQL + Flask suffisent. Pour le pointage réel,
+utilisez votre ESP32 V2, Mosquitto et rfid_v2_ir.py déjà préparés. Ne lancez pas
+l'ancien rfid.py en parallèle. Aucune modification Arduino/Python V2 requise.
+Le statut Actif indique un UID enregistré dans personnes, pas une connexion RFID.
+Pas de création manuelle de présence, ni de prétendue télémétrie IR ou buzzer.
+
+L'interface originale (logo, photo, CSS, 5 rubriques, page de connexion, 8 scripts)
+est conservée. Les scripts auxiliaires historiques sont conservés comme sources,
+seul script.js est chargé, comme dans le modèle original. Pas de dépendances .venv
+ni de fichiers contenant des mots de passe de l'ancien projet.
+
+Utilisation locale de démonstration. Le serveur Flask n'est pas un serveur de
+production. La double condition repose sur le programme de pointage V2 ; elle
+n'empêche pas la falsification MQTT si le broker accepte les messages anonymes.

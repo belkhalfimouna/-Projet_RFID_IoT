@@ -1,0 +1,146 @@
+[
+    {
+        "id": "10025a7b3e040e4a",
+        "type": "tab",
+        "label": "Flux 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "d3752bf44c5d1e18",
+        "type": "http in",
+        "z": "10025a7b3e040e4a",
+        "name": "",
+        "url": "/controle-badge",
+        "method": "get",
+        "upload": false,
+        "skipBodyParsing": false,
+        "swaggerDoc": "",
+        "x": 130,
+        "y": 1000,
+        "wires": [
+            [
+                "9a2da261dbeae3da"
+            ]
+        ]
+    },
+    {
+        "id": "699b92fb2f33a177",
+        "type": "http response",
+        "z": "10025a7b3e040e4a",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 650,
+        "y": 1000,
+        "wires": []
+    },
+    {
+        "id": "9a2da261dbeae3da",
+        "type": "function",
+        "z": "10025a7b3e040e4a",
+        "name": "function 1",
+        "func": "\nconst badge = msg.req.query.badge;\n\nmsg.payload = {};\n\nif (badge === \"1234\") {\n    msg.payload.resultat = \"Badge reconnu\";\n} else if (badge) {\n    msg.payload.resultat = \"Badge inconnu\";\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 300,
+        "y": 1080,
+        "wires": [
+            [
+                "12aa790929232917"
+            ]
+        ]
+    },
+    {
+        "id": "12aa790929232917",
+        "type": "template",
+        "z": "10025a7b3e040e4a",
+        "name": "",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<meta charset=\"utf-8\">\n<h1>Contrôle des badges</h1>\n\n<form method=\"get\" action=\"/controle-badge\">\n  <label>Numéro du badge\n    <input name=\"badge\" required>\n  </label>\n  <button type=\"submit\">Vérifier</button>\n</form>\n\n<p>{{payload.resultat}}</p>",
+        "output": "str",
+        "x": 460,
+        "y": 1080,
+        "wires": [
+            [
+                "699b92fb2f33a177"
+            ]
+        ]
+    },
+    {
+        "id": "590485a0b97d9f05",
+        "type": "mqtt in",
+        "z": "10025a7b3e040e4a",
+        "name": "",
+        "topic": "atelier-wokwi/4827-d90c/ex01/message",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "1eceef2aba6b8019",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 240,
+        "wires": [
+            [
+                "c19f85d66b50a48f"
+            ]
+        ]
+    },
+    {
+        "id": "c19f85d66b50a48f",
+        "type": "debug",
+        "z": "10025a7b3e040e4a",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 620,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "1eceef2aba6b8019",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "broker.hivemq.com",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    }
+]
